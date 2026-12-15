@@ -1,0 +1,23 @@
+services:
+  web:
+    build: .
+    volumes:
+      - ..:/workspaces/gimnasio
+    command: php -S 0.0.0.0:8000 -t /workspaces/gimnasio/web
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: "Root#2026"
+    volumes:
+      - ../base_de_datos/01_prueba5.sql:/docker-entrypoint-initdb.d/01_prueba5.sql
+      - ../base_de_datos/02_permisos_web.sql:/docker-entrypoint-initdb.d/02_permisos_web.sql
+      - ../base_de_datos/charset.cnf:/etc/mysql/conf.d/charset.cnf
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pRoot#2026"]
+      interval: 5s
+      retries: 40
